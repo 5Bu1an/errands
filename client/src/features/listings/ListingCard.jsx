@@ -7,9 +7,10 @@ export default function ListingCard({ listing, extra }) {
   const isRide = listing.type === 'RIDE';
 
   return (
-    <Link to={`/listings/${listing.id}`} className="card card-link">
+    // Pass the card's data along so the details page can show it, blurred, while it loads.
+    <Link to={`/listings/${listing.id}`} state={{ preview: listing }} className="card card-link">
       <div className="row">
-        <span className={`badge ${isRide ? '' : 'task'}`}>{isRide ? 'RIDE' : 'TASK'}</span>
+        <span className={`badge plain ${isRide ? '' : 'task'}`}>{isRide ? 'RIDE' : 'TASK'}</span>
         {listing.status && listing.status !== 'OPEN' && (
           <span className={`badge ${listing.status}`}>{listing.status.replace('_', ' ')}</span>
         )}

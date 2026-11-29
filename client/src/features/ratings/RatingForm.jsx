@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { api } from '../../api';
+import { SkeletonLines } from '../../components/Skeleton';
 
 export default function RatingForm({ listingId }) {
   const [people, setPeople] = useState([]);
@@ -85,7 +86,7 @@ export default function RatingForm({ listingId }) {
     <div className="card" style={{ marginTop: 20 }}>
       <h2>Rate your experience</h2>
 
-      {loading && <p>Loading participants...</p>}
+      {loading && <SkeletonLines lines={3} label="Loading participants" />}
       {error && <p className="error" role="alert">{error}</p>}
       {message && <p role="status">{message}</p>}
 

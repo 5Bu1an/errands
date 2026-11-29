@@ -4,6 +4,7 @@ import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom
 import NavBar from './components/NavBar';
 import LoginPage from './features/auth/LoginPage';
 import SignupPage from './features/auth/SignupPage';
+import LandingPage from './features/landing/LandingPage';
 import BrowseListingsPage from './features/listings/BrowseListingsPage';
 import CreateListingPage from './features/listings/CreateListingPage';
 import ListingDetailsPage from './features/listings/ListingDetailsPage';
@@ -31,6 +32,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <Routes>
+        <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
 
@@ -45,7 +47,8 @@ export default function App() {
           <Route path="/admin" element={<AdminPage />} />
         </Route>
 
-        <Route path="*" element={<Navigate to="/listings" replace />} />
+        {/* Unknown pages go home: the landing page, or the listings when logged in. */}
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   );

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import Logo from '../../components/Logo';
 import { api } from '../../api';
 
 export default function LoginPage() {
@@ -35,7 +36,7 @@ export default function LoginPage() {
   return (
     <div className="auth-wrap">
       <div className="card auth-card">
-        <span className="brand">Errand<span>s</span></span>
+        <Logo to="/" />
         <p className="subtitle">Rides and help from students on campus</p>
 
         {location.state?.justSignedUp && (

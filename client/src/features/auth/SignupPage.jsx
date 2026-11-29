@@ -1,6 +1,7 @@
 // US-01: Sign up with an email.
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import Logo from '../../components/Logo';
 import { api } from '../../api';
 
 export default function SignupPage() {
@@ -34,7 +35,7 @@ export default function SignupPage() {
   return (
     <div className="auth-wrap">
       <div className="card auth-card">
-        <span className="brand">Errand<span>s</span></span>
+        <Logo to="/" />
         <p className="subtitle">Create your account</p>
 
         <form onSubmit={handleSubmit}>

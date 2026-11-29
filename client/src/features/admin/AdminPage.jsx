@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, formatTime } from '../../api';
+import { SkeletonCards } from '../../components/Skeleton';
 
 const TABS = ['Reports', 'Listings', 'Users'];
 
@@ -68,7 +69,7 @@ export default function AdminPage() {
     <main className="page">
       <div className="page-header">
         <div>
-          <h1>Admin</h1>
+          <h1><span className="yellow-marker">Admin</span></h1>
           <p className="subtitle">Review reports and remove content that breaks the rules</p>
         </div>
       </div>
@@ -76,12 +77,12 @@ export default function AdminPage() {
       <div className="toggle">
         {TABS.map((name) => (
           <button key={name} type="button" className={tab === name ? 'on' : ''} onClick={() => setTab(name)}>
-            {name} ({counts[name]})
+            {name} <span className="count-pill">{counts[name]}</span>
           </button>
         ))}
       </div>
 
-      {loading && <p className="empty">Loading...</p>}
+      {loading && <SkeletonCards count={3} label="Loading admin data" />}
       {error && <p className="error">{error}</p>}
 
       {!loading && tab === 'Reports' && (
@@ -141,7 +142,7 @@ export default function AdminPage() {
           {data.listings.map((listing) => (
             <div key={listing.id} className="card">
               <div className="row">
-                <span className={`badge ${listing.type === 'RIDE' ? '' : 'task'}`}>{listing.type}</span>
+                <span className={`badge plain ${listing.type === 'RIDE' ? '' : 'task'}`}>{listing.type}</span>
                 <span className={`badge ${listing.status}`}>{listing.status.replace('_', ' ')}</span>
                 {listing._count?.reports > 0 && (
                   <span className="badge CANCELLED">{listing._count.reports} open report{listing._count.reports > 1 ? 's' : ''}</span>

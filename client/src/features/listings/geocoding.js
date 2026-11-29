@@ -28,7 +28,46 @@ function scheduleLookup(task) {
   return run;
 }
 
-// Convert a place name or address into [latitude, longitude].
+// Errands is for students in Thunder Bay, so look places up only inside the city.
+// Without this, "Walmart" landed in Edmonton and "Superstore" in Nova Scotia.
+// Box corners: west longitude, north latitude, east longitude, south latitude.
+const SEARCH_AREA = '-89.5,48.6,-89.0,48.25';
+
+// Ask the map service for one place inside the search area. Returns [lat, lon] or null.
+async function searchOnce(query) {
+  const params = new URLSearchParams({
+    q: query,
+    format: 'json',
+    limit: '1',
+    countrycodes: 'ca',
+    viewbox: SEARCH_AREA,
+    bounded: '1'
+  });
+
+  const response = await fetch(`${NOMINATIM_URL}?${params}`);
+
+  if (!response.ok) {
+    throw new Error('Location lookup is temporarily unavailable.');
+  }
+
+  const results = await response.json();
+  if (!results.length) return null;
+
+  const latitude = Number(results[0].lat);
+  const longitude = Number(results[0].lon);
+
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
+  return [latitude, longitude];
+}
+
+// Students type things like "Bartley Circle, Lakehead Residence", which matches nothing as a
+// whole. Try the full text first, then each comma-separated part on its own.
+function candidateQueries(query) {
+  const parts = query.split(',').map((part) => part.trim()).filter(Boolean);
+  return [...new Set([query, ...(parts.length > 1 ? parts : [])])];
+}
+
+// Convert a place name or address into [latitude, longitude], or null if it can't be found.
 export async function geocodeLocation(location) {
   const query = location?.trim();
 
@@ -44,39 +83,19 @@ export async function geocodeLocation(location) {
     return pending.get(key);
   }
 
-  const lookup = scheduleLookup(async () => {
-    const params = new URLSearchParams({
-      q: query,
-      format: 'json',
-      limit: '1',
-      countrycodes: 'ca'
-    });
-
-    const response = await fetch(`${NOMINATIM_URL}?${params}`);
-
-    if (!response.ok) {
-      throw new Error('Location lookup is temporarily unavailable.');
+  const lookup = (async () => {
+    for (const candidate of candidateQueries(query)) {
+      // Each request waits its turn, to respect the service's one-request-a-second limit.
+      const coordinates = await scheduleLookup(() => searchOnce(candidate));
+      if (coordinates) {
+        cache.set(key, coordinates);
+        return coordinates;
+      }
     }
 
-    const results = await response.json();
-
-    if (!results.length) {
-      cache.set(key, null);
-      return null;
-    }
-
-    const latitude = Number(results[0].lat);
-    const longitude = Number(results[0].lon);
-
-    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
-      return null;
-    }
-
-    const coordinates = [latitude, longitude];
-    cache.set(key, coordinates);
-
-    return coordinates;
-  });
+    cache.set(key, null);
+    return null;
+  })();
 
   pending.set(key, lookup);
 

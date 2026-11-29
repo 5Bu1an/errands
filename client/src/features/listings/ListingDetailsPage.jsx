@@ -1,7 +1,8 @@
 
 import React, { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { api, formatTime } from '../../api';
+import { SkeletonLines } from '../../components/Skeleton';
 import ListingRequests from '../requests/ListingRequests';
 import RequestSeatForm from '../requests/RequestSeatForm';
 import RatingForm from '../ratings/RatingForm';
@@ -18,8 +19,68 @@ const TRACKING_STEPS = [
   { value: 'COMPLETED', label: 'Completed' }
 ];
 
+// Shown while the listing loads: the same layout as the real page, blurred and pulsing.
+// It fills in what the clicked card already knew; anything unknown is a grey bar.
+function ListingDetailsLoading({ preview }) {
+  const isRide = preview ? preview.type === 'RIDE' : true;
+  const bar = (width) => <span className="skeleton-bar" style={{ width }} />;
+
+  return (
+    <main className="page" role="status" aria-live="polite" aria-label="Loading listing">
+      <Link to="/listings">← Back to listings</Link>
+
+      <div className="loading-blur" aria-hidden>
+        <h1>{preview?.title || bar(260)}</h1>
+
+        <div className="grid-2">
+          <section className="card">
+            <div className="row">
+              <span className="badge plain">{preview?.type || 'RIDE'}</span>
+              {preview?.status && preview.status !== 'OPEN' && (
+                <span className={`badge ${preview.status}`}>{preview.status.replace('_', ' ')}</span>
+              )}
+            </div>
+
+            <div style={{ marginTop: 14 }}>
+              <p><strong>When:</strong> {preview ? formatTime(preview.time) : bar(160)}</p>
+              <p>
+                <strong>{isRide ? 'Leaving from' : 'Location'}:</strong>{' '}
+                {preview ? preview.pickupLocation || 'Not specified' : bar(180)}
+              </p>
+              {isRide && (
+                <p>
+                  <strong>Destination:</strong>{' '}
+                  {preview ? preview.dropoffText || 'Not specified' : bar(180)}
+                </p>
+              )}
+              {isRide && (
+                <p><strong>Seats left:</strong> {preview ? preview.availableSeats ?? 0 : bar(40)}</p>
+              )}
+              <p>
+                <strong>{isRide ? 'Price per seat' : 'Pays'}:</strong>{' '}
+                {preview ? `$${preview.price ?? 0}` : bar(50)}
+              </p>
+            </div>
+          </section>
+
+          <section>
+            <div className="card">
+              {bar('40%')}
+              <div style={{ marginTop: 14 }}>{bar('100%')}</div>
+              <div style={{ marginTop: 10 }}>{bar('70%')}</div>
+            </div>
+            {isRide && <div className="card skeleton-block" style={{ marginTop: 20 }} />}
+          </section>
+        </div>
+      </div>
+    </main>
+  );
+}
+
 export default function ListingDetailsPage() {
   const { id } = useParams();
+  // The card the user clicked, passed by ListingCard, shown blurred until the full listing loads.
+  const preview = useLocation().state?.preview;
 
   const [listing, setListing] = useState(null);
   const [myRequest, setMyRequest] = useState(null);
@@ -202,11 +263,7 @@ export default function ListingDetailsPage() {
   }
 
   if (loading) {
-    return (
-      <main className="page">
-        <p className="empty">Loading listing...</p>
-      </main>
-    );
+    return <ListingDetailsLoading preview={preview?.id === id ? preview : null} />;
   }
 
   if (!listing) {
@@ -232,8 +289,10 @@ export default function ListingDetailsPage() {
       <div className="grid-2">
         <section className="card">
           <div className="row">
-            <span className="badge">{listing.type}</span>
-            <span className="badge">{listing.status}</span>
+            <span className="badge plain">{listing.type}</span>
+            {listing.status !== 'OPEN' && (
+              <span className={`badge ${listing.status}`}>{listing.status.replace('_', ' ')}</span>
+            )}
           </div>
 
           <div style={{ marginTop: 14 }}>
@@ -320,7 +379,7 @@ export default function ListingDetailsPage() {
               <div className="card" style={{ marginTop: 20 }}>
                 <h2>Trip Progress</h2>
 
-                {trackingLoading && <p>Loading trip progress...</p>}
+                {trackingLoading && !tracking && <SkeletonLines lines={2} label="Loading trip progress" />}
 
                 {trackingError && (
                   <p role="alert" className="error">

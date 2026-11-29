@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../../api';
+import { SkeletonLines } from '../../components/Skeleton';
 import ReportForm from '../reports/ReportForm';
 
 export default function ListingRequests({ listingId, onChange }) {
@@ -45,7 +46,7 @@ export default function ListingRequests({ listingId, onChange }) {
     <div className="card">
       <h2>Requests</h2>
 
-      {loading && <p className="meta">Loading requests...</p>}
+      {loading && <SkeletonLines lines={3} label="Loading requests" />}
       {error && <p className="error">{error}</p>}
       {!loading && requests.length === 0 && <p className="meta">No requests yet.</p>}
 

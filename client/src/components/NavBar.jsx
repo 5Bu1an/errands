@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { api } from '../api';
+import Logo from './Logo';
 
 const links = [
   ['/listings', 'Browse'],
@@ -35,7 +36,7 @@ export default function NavBar() {
   return (
     <nav className="nav">
       <div className="nav-inner">
-        <NavLink to="/listings" className="brand">Errand<span>s</span></NavLink>
+        <Logo to="/listings" />
         {[...links, ...(isAdmin ? [['/admin', 'Admin']] : [])].map(([to, label]) => (
           <NavLink
             key={to}
