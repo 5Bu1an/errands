@@ -1,6 +1,7 @@
 // US-12: View and edit my profile.
 import React, { useEffect, useState } from 'react';
 import { api } from '../../api';
+import { SkeletonLines } from '../../components/Skeleton';
 
 export default function ProfilePage() {
   const [form, setForm] = useState({ name: '', program: '', bio: '' });
@@ -79,14 +80,17 @@ export default function ProfilePage() {
     }
   }
 
-  if (loading) return <main className="page"><p className="empty">Loading profile...</p></main>;
-
+  // While the profile loads, the form shows blurred and can't be used.
   return (
     <main className="page page-narrow">
-      <h1>My profile</h1>
+      <h1>My <span className="yellow-marker">profile</span></h1>
       <p className="subtitle" style={{ marginBottom: 18 }}>This is what other students see on your listings and requests.</p>
 
-      <form className="card" onSubmit={handleSubmit}>
+      <form
+        className={`card${loading ? ' loading-blur' : ''}`}
+        onSubmit={handleSubmit}
+        aria-busy={loading}
+      >
         <div className="field">
           <label>Email</label>
           <input value={email} disabled />
@@ -107,14 +111,14 @@ export default function ProfilePage() {
         {error && <p className="error">{error}</p>}
         {saved && <p className="success">Profile saved.</p>}
 
-        <button type="submit" className="btn" disabled={saving}>{saving ? 'Saving...' : 'Save profile'}</button>
+        <button type="submit" className="btn" disabled={saving || loading}>{saving ? 'Saving...' : 'Save profile'}</button>
       </form>
 
       <div className="card">
   <h2>Rating</h2>
 
   {ratingLoading ? (
-    <p className="meta">Loading ratings...</p>
+    <SkeletonLines lines={2} label="Loading ratings" />
   ) : ratingError ? (
     <p className="error" role="alert">{ratingError}</p>
   ) : ratingSummary?.ratingCount > 0 ? (

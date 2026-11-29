@@ -9,6 +9,7 @@ import {
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { geocodeLocation } from './geocoding';
+import { SkeletonBlock } from '../../components/Skeleton';
 
 import markerIcon from 'leaflet/dist/images/marker-icon.png';
 import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
@@ -26,13 +27,15 @@ const defaultIcon = L.icon({
 
 L.Marker.prototype.options.icon = defaultIcon;
 
+// Zoom to show every pin that was found: both, or just the one.
 function FitMapBounds({ pickup, destination }) {
   const map = useMap();
 
   useEffect(() => {
-    if (!pickup || !destination) return;
+    const points = [pickup, destination].filter(Boolean);
+    if (points.length === 0) return;
 
-    map.fitBounds([pickup, destination], {
+    map.fitBounds(points, {
       padding: [40, 40],
       maxZoom: 15
     });
@@ -55,11 +58,6 @@ export default function TripMap({ pickupLabel, destinationLabel }) {
       setError('');
       setPickup(null);
       setDestination(null);
-
-      if (!pickupLabel?.trim() || !destinationLabel?.trim()) {
-        setLoading(false);
-        return;
-      }
 
       try {
         const [pickupCoords, destinationCoords] = await Promise.all([
@@ -88,25 +86,36 @@ export default function TripMap({ pickupLabel, destinationLabel }) {
   }, [pickupLabel, destinationLabel]);
 
   if (loading) {
-    return <p className="empty">Loading trip map...</p>;
+    return <div style={{ marginTop: 16 }}><SkeletonBlock height={350} label="Loading trip map" /></div>;
   }
 
   if (error) {
     return <p role="alert" className="error">{error}</p>;
   }
 
-  if (!pickup || !destination) {
+  const points = [pickup, destination].filter(Boolean);
+
+  if (points.length === 0) {
     return (
       <p className="empty">
-        Map unavailable: both pickup and destination must be identifiable locations.
+        Couldn't find {pickupLabel || destinationLabel ? 'these places' : 'a pickup or destination'} on the map.
       </p>
     );
   }
 
+  // Say which place is missing when only one of the two was found.
+  const missing = !pickup ? 'pickup' : !destination ? 'destination' : null;
+
   return (
-    <div style={{ height: 350, width: '100%', marginTop: 16 }}>
+    <div style={{ marginTop: 16 }}>
+      {missing && (
+        <p className="meta" style={{ marginBottom: 8 }}>
+          Couldn't find the {missing} on the map, so only the {missing === 'pickup' ? 'destination' : 'pickup'} is shown.
+        </p>
+      )}
+    <div style={{ height: 350, width: '100%' }}>
       <MapContainer
-        center={pickup}
+        center={points[0]}
         zoom={13}
         scrollWheelZoom={false}
         style={{ height: '100%', width: '100%', borderRadius: 12 }}
@@ -116,22 +125,27 @@ export default function TripMap({ pickupLabel, destinationLabel }) {
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
 
-        <Marker position={pickup}>
-          <Popup>
-            <strong>Pickup</strong>
-            <div>{pickupLabel}</div>
-          </Popup>
-        </Marker>
+        {pickup && (
+          <Marker position={pickup}>
+            <Popup>
+              <strong>Pickup</strong>
+              <div>{pickupLabel}</div>
+            </Popup>
+          </Marker>
+        )}
 
-        <Marker position={destination}>
-          <Popup>
-            <strong>Destination</strong>
-            <div>{destinationLabel}</div>
-          </Popup>
-        </Marker>
+        {destination && (
+          <Marker position={destination}>
+            <Popup>
+              <strong>Destination</strong>
+              <div>{destinationLabel}</div>
+            </Popup>
+          </Marker>
+        )}
 
         <FitMapBounds pickup={pickup} destination={destination} />
       </MapContainer>
+    </div>
     </div>
   );
 }

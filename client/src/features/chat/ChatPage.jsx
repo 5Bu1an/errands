@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { api } from '../../api';
+import { Bar } from '../../components/Skeleton';
 
 export default function ChatPage() {
   const { requestId } = useParams();
@@ -83,7 +84,7 @@ export default function ChatPage() {
 
   return (
     <main className="page page-narrow">
-      <h1>Request chat</h1>
+      <h1>Request <span className="yellow-marker">chat</span></h1>
       <p className="subtitle" style={{ marginBottom: 16 }}>
         Sort out pickup details here. Messages refresh every five seconds.
       </p>
@@ -93,7 +94,13 @@ export default function ChatPage() {
       )}
 
       <section aria-label="Conversation" className="card">
-        {loading && <p className="meta">Loading messages…</p>}
+        {loading && (
+          <div className="chat-box loading-blur" role="status" aria-label="Loading messages">
+            <div className="bubble" style={{ width: '55%' }}><Bar /></div>
+            <div className="bubble mine" style={{ width: '45%' }}><Bar /></div>
+            <div className="bubble" style={{ width: '35%' }}><Bar /></div>
+          </div>
+        )}
 
         {!loading && !loadError && messages.length === 0 && (
           <p className="meta">No messages yet. Start the conversation below.</p>

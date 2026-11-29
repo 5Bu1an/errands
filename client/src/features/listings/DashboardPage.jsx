@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, formatTime } from '../../api';
+import { SkeletonCards } from '../../components/Skeleton';
 import ListingCard from './ListingCard';
 
 const VIEWS = [
@@ -32,17 +33,15 @@ export default function DashboardPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  if (loading) return <main className="page"><p className="empty">Loading...</p></main>;
-
   const shownListings = view === 'ALL' ? listings : listings.filter((l) => l.type === view);
   const shownRequests = view === 'ALL' ? requests : requests.filter((r) => r.listing.type === view);
   const kind = view === 'RIDE' ? 'rides' : view === 'TASK' ? 'tasks' : 'anything';
 
   return (
-    <main className="page">
+    <main className="page dashboard">
       <div className="page-header">
         <div>
-          <h1>My errands</h1>
+          <h1>My <span className="yellow-marker">errands</span></h1>
           <p className="subtitle">Everything you posted and everything you asked to join</p>
         </div>
         <Link to="/listings/new" className="btn">+ Post a listing</Link>
@@ -67,8 +66,9 @@ export default function DashboardPage() {
 
       <div className="grid-2" style={{ alignItems: 'start' }}>
         <section>
-          <h2>Posted by me ({shownListings.length})</h2>
-          {shownListings.length === 0 && (
+          <h2>Posted by me {!loading && <span className="count-pill">{shownListings.length}</span>}</h2>
+          {loading && <SkeletonCards count={2} label="Loading your listings" />}
+          {!loading && shownListings.length === 0 && (
             <div className="card empty">You haven't posted {kind} yet.</div>
           )}
           {shownListings.map((listing) => (
@@ -77,14 +77,15 @@ export default function DashboardPage() {
         </section>
 
         <section>
-          <h2>Requested by me ({shownRequests.length})</h2>
-          {shownRequests.length === 0 && (
+          <h2>Requested by me {!loading && <span className="count-pill">{shownRequests.length}</span>}</h2>
+          {loading && <SkeletonCards count={2} label="Loading your requests" />}
+          {!loading && shownRequests.length === 0 && (
             <div className="card empty">You haven't requested {kind} yet.</div>
           )}
           {shownRequests.map((request) => (
             <div key={request.id} className="card">
               <div className="row">
-                <span className={`badge ${request.listing.type === 'RIDE' ? '' : 'task'}`}>{request.listing.type}</span>
+                <span className={`badge plain ${request.listing.type === 'RIDE' ? '' : 'task'}`}>{request.listing.type}</span>
                 <span className={`badge ${request.status}`} style={{ marginLeft: 'auto' }}>{request.status}</span>
               </div>
               <h3><Link to={`/listings/${request.listingId}`}>{request.listing.title}</Link></h3>

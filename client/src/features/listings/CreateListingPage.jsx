@@ -79,7 +79,7 @@ export default function CreateListingPage() {
 
   return (
     <main className="page page-narrow">
-      <h1>Post a listing</h1>
+      <h1>Post a <span className="yellow-marker">listing</span></h1>
       <p className="subtitle" style={{ marginBottom: 18 }}>
         Offer a ride with free seats, or ask for help with a task.
       </p>

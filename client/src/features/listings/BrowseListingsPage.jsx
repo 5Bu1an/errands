@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../../api';
+import { SkeletonCards } from '../../components/Skeleton';
 import ListingCard from './ListingCard';
 
 const EMPTY_FILTERS = { type: '', date: '', location: '', maxPrice: '' };
@@ -68,7 +69,7 @@ export default function BrowseListingsPage() {
     <main className="page">
       <div className="page-header">
         <div>
-          <h1>Browse listings</h1>
+          <h1>Browse <span className="yellow-marker">listings</span></h1>
           <p className="subtitle">Rides and tasks posted by students</p>
         </div>
         <Link to="/listings/new" className="btn">+ Post a listing</Link>
@@ -102,7 +103,7 @@ export default function BrowseListingsPage() {
       </form>
 
       {error && <p className="error">{error}</p>}
-      {loading && <p className="empty">Loading listings...</p>}
+      {loading && <SkeletonCards count={4} grid label="Loading listings" />}
 
       {!loading && !error && listings.length === 0 && (
         <div className="card empty">{hasFilters ? 'No listings found.' : 'No listings yet. Be the first to post one!'}</div>
